@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { font-family: sans-serif; background: #121212; color: white; padding: 20px; line-height: 1.6; }
+  h2 { color: #00ff88; margin-bottom: 5px; }
+  
+  /* Progress Bar Styles */
+  .progress-container { background: #333; border-radius: 10px; height: 25px; width: 100%; margin: 20px 0; overflow: hidden; }
+  #progress-fill { background: #00ff88; height: 100%; width: 0%; transition: width 0.4s ease; }
+  #progress-text { font-size: 0.9rem; color: #00ff88; font-weight: bold; margin-bottom: 20px; display: block; }
+
+  .day { background: #1e1e1e; padding: 15px; margin-bottom: 10px; border-radius: 8px; border-left: 5px solid #00ff88; }
+  .practice { border-left: 5px solid #ffaa00; }
+  .rest { border-left: 5px solid #ff4444; }
+  ul { list-style: none; padding-left: 0; }
+  li { margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+  input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: #00ff88; cursor: pointer; }
+  .completed-text { text-decoration: line-through; color: #555; }
+</style>
+</head>
+<body>
+  <h2>My CDM Pro Path Calendar</h2>
+  <span id="progress-text">Weekly Progress: 0%</span>
+  <div class="progress-container"><div id="progress-fill"></div></div>
+  
+  <div class="day"><strong>Monday: ZTH Solo Session</strong>
+    <ul>
+      <li><input type="checkbox" id="mon1"> 10m: Wall Passing Control</li>
+      <li><input type="checkbox" id="mon2"> 10m: Scanning Wall Passes</li>
+      <li><input type="checkbox" id="mon3"> 15m: Wall Pings (Backspin & Accuracy)</li>
+    </ul>
+  </div>
+  
+  <div class="day practice"><strong>Tuesday: Team Practice</strong>
+    <ul>
+      <li><input type="checkbox" id="tue1"> Team Drills & Intensity</li>
+      <li><input type="checkbox" id="tue2"> Focus: Body Strength & Mobility</li>
+    </ul>
+  </div>
+
+  <div class="day practice"><strong>Wednesday: Team Practice</strong>
+    <ul>
+      <li><input type="checkbox" id="wed1"> Team Drills & Tactics</li>
+      <li><input type="checkbox" id="wed2"> Focus: Tactical Awareness (Watch Film)</li>
+    </ul>
+  </div>
+
+  <div class="day practice"><strong>Thursday: Team Practice</strong>
+    <ul>
+      <li><input type="checkbox" id="thu1"> Team Drills & Speed</li>
+      <li><input type="checkbox" id="thu2"> Focus: Speed of Play</li>
+    </ul>
+  </div>
+
+  <div class="day"><strong>Friday: ZTH Solo Session</strong>
+    <ul>
+      <li><input type="checkbox" id="fri1"> 15m: Unrestricted Dribbling</li>
+      <li><input type="checkbox" id="fri2"> 15m: Half-Turn Wall Drills</li>
+      <li><input type="checkbox" id="fri3"> 20m: Wall Volleys (Air Control)</li>
+    </ul>
+  </div>
+
+  <div class="day"><strong>Saturday: Match / Simulation</strong>
+    <ul><li><input type="checkbox" id="sat1"> High-Intensity Game Play</li></ul>
+  </div>
+
+  <div class="day rest"><strong>Sunday: REST DAY</strong>
+    <ul><li><input type="checkbox" id="sun1"> Recovery & Growth</li></ul>
+  </div>
+
+  <script>
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    const fill = document.getElementById('progress-fill');
+    const text = document.getElementById('progress-text');
+
+    function updateProgress() {
+      const total = checkboxes.length;
+      const checked = document.querySelectorAll('input[type="checkbox"]:checked').length;
+      const percentage = Math.round((checked / total) * 100);
+      
+      fill.style.width = percentage + '%';
+      text.innerText = "Weekly Progress: " + percentage + "%";
+      
+      const states = {};
+      checkboxes.forEach(cb => {
+        states[cb.id] = cb.checked;
+        const parent = cb.parentElement;
+        cb.checked ? parent.classList.add('completed-text') : parent.classList.remove('completed-text');
+      });
+      localStorage.setItem('cdm_training_states', JSON.stringify(states));
+    }
+
+    function loadStates() {
+      const saved = JSON.parse(localStorage.getItem('cdm_training_states')) || {};
+      checkboxes.forEach(cb => {
+        if (saved[cb.id] !== undefined) {
+          cb.checked = saved[cb.id];
+        }
+      });
+      updateProgress();
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateProgress));
+    window.addEventListener('load', loadStates);
+  </script>
+</body>
+</html>
